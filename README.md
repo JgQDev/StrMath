@@ -13,6 +13,10 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - procedure ShiftPaceLeft (const PaceBaseOne: Integer; var num: Number);
 - procedure ShiftPaceRight (const PaceBaseOne: Integer; var num: Number);
 - function AssignNum (const num: Number): Number;
+- function SetAnd (const num1, num2: Number): Number;
+- function SetOr (const num1, num2: Number): Number;
+- function SetNot (const num1: Number): Number;
+- function SetXOR (const num1, num2: Number): Number;
 ### IntArr-Math
 - function ConditionInt (Num1: IntArr; Symbol: String; Num2: IntArr): Boolean;
 - function InRangeInt (var varNum: IntArr; fromNum, ToNum, PaceNum: IntArr): Boolean;
@@ -24,6 +28,10 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - procedure SetZeroInt (var num: IntArr); 
 - function InitInt (const num: String): IntArr;
 - function IntStr (const num: IntArr): String;
+- function ToIntPositive (const num: IntArr): IntArr;
+- function ToIntNegative (const num: IntArr): IntArr;
+- function FormInt (const num: Integer): IntArr;
+- function FormInt (const num: Real): IntArr;
 - function IntMod (const num1, num2: IntArr): IntArr; 
 ### RealArr-Math
 - function ConditionReal (Num1: RealArr; Symbol: String; Num2: RealArr): Boolean;
@@ -40,6 +48,10 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - function isPositiveReal (const num: RealArr): Boolean; 
 - function InitReal (const num: String): RealArr;
 - function RealStr (const num: RealArr): String;
+- function ToRealPositive (const num: RealArr): RealArr;
+- function ToRealNegative (const num: RealArr): RealArr;
+- function FormReal (const num: Integer): RealArr;
+- function FormReal (const num: Real): RealArr;
 - function RealMod (const num1, num2: RealArr): RealArr; 
 ### String-Math
 - function Condition (Num1, Symbol, Num2: String): Boolean;
@@ -59,15 +71,41 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - function isPositiveAdvance (const NumV: String): Byte; 
 - function isPositive (const NumV: String): Boolean;
 - function Num1Bigger (const Num1, Num2: String): Byte;
+- function ToPositive (const num: String): String;
+- function ToNegative (const num: String): String;
 - function xMod (const num1, num2: String): String;
 
 ## Basic Number Calcus
 ### IntArr-Math
+- function SumInt (const num1, num2: IntArr): IntArr;
+- function SubInt (const num1, num2: IntArr): IntArr;
+- function MulInt (const num1, num2: IntArr): IntArr;
+- function DivInt (const num1, num2: IntArr): IntArr;
 - function SumSubInt (const num1, num2: IntArr): IntArr;
 - procedure SumSubInt (const num1, num2: IntArr; var AAnswer: IntArr);
 - function MulDivInt (const num1, num2: IntArr; const doMul: Boolean = True): IntArr;
 - procedure MulDivInt (const num1, num2: IntArr; var AAnswer: IntArr; const doMul: Boolean = True);
 ### RealArr-Math
+- function SumRealO (const num1, num2: RealArr): RealArr;
+- function SubRealO (const num1, num2: RealArr): RealArr;
+- function MulRealO (const num1, num2: RealArr): RealArr;
+- function DivRealO (const num1, num2: RealArr): RealArr;
+
+- function SumRealO (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function SubRealO (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function MulRealO (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function DivRealO (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+
+- function SumReal (const num1, num2: RealArr): RealArr;
+- function SubReal (const num1, num2: RealArr): RealArr;
+- function MulReal (const num1, num2: RealArr): RealArr;
+- function DivReal (const num1, num2: RealArr): RealArr;
+
+- function SumReal (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function SubReal (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function MulReal (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+- function DivReal (const num1, num2: RealArr; DeciCountBaseOne: Integer): RealArr;
+
 - function SumSubRealO (const num1, num2: RealArr): RealArr;
 - procedure SumSubRealO (const num1, num2: RealArr; var AAnswer: RealArr);
 - function SumSubRealO (const num1, num2: RealArr; const DeciCountBaseOne: Integer): RealArr;
@@ -85,6 +123,10 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - function MulDivReal (const num1, num2: RealArr; const DeciCountBaseOne: nteger; const doMul: Boolean = True): RealArr;
 - procedure MulDivReal (const num1, num2: RealArr; var AAnswer: RealArr; const DeciCountBaseOne: Integer; const doMul: Boolean = True);
 ### String-Math
+- function SumStr (const Num1, Num2: String): String;
+- function SubStr (const Num1, Num2: String): String;
+- function MulStr (const Num1, Num2: String): String;
+- function DivStr (const Num1, Num2: String): String;
 - function SumSub (const Num1, Num2: String): String;
 - function MulDiv (const Num1, Num2: String; const doMul: Boolean = True): String;
 - function SumSub (const Num1, Num2: String; out AAnswer: String): Boolean;
