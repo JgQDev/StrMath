@@ -315,7 +315,6 @@ const
 type
 
   TNumArr = Array of Integer;
-  TUNum32Arr = Array of UInt32;
 
   TBitPos = Record
     ByteAtBaseZero:Integer;
@@ -337,24 +336,25 @@ type
     class procedure BitsToStr(const num:IntArr;var AStrBits:String);
     class function BitsLength(const num:IntArr):Integer;
     class procedure SetInt(const num:IntArr;var numResult:IntArr);
-    class procedure ReverseInt(const num:IntArr;var numResult:IntArr);
     class function isIntZero(const num:IntArr):Boolean;
     class procedure MatchLength(const isLeft:Boolean;const num:IntArr;var numResult:IntArr);
     class procedure Shift(const isLeft,isSet:Boolean;var num:IntArr);
     class procedure Shift(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
+    class procedure Shift_Old1(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_Old1(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
+    class procedure Shift_Old0(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_Old0(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
     class function isPositiveAd(var num:IntArr):Byte;
     class function isPositive(var num:IntArr):Boolean;
     class function isPositiveOrZero(var num:IntArr):Boolean;
     class function isNum1Bigger(var num1,num2:IntArr):Byte;
-    class function isNum1Bigger(var num1,num2:TUNum32Arr):Byte;
     class function isNum1BiggerAlign(num1,num2:IntArr):Byte;
-    class function isNum1BiggerAlign(num1,num2:TUNum32Arr):Byte;
     class function isIntNumber(const Digit:String):Boolean;
     class function GetIntDigit(const Digit:Byte):String;
     class procedure InitZeroToNine(const isNeg:Boolean;const Digit:Byte;var num:IntArr);
     class procedure AlignNums(var num1,num2:IntArr);
-    class procedure AlignNums(var num1,num2:TUNum32Arr);
     class procedure CutSome(num:IntArr;var numResult:IntArr);
+    class procedure CutSome(var numResult:IntArr);
     class procedure InitBitPos(out num:TBitPos);
     class procedure SetBitPosZero(var num:TBitPos);
     class procedure CopyBitPos(const CopyNum:TBitPos;var ToNum:TBitPos);
@@ -370,6 +370,10 @@ type
     class procedure GetOr(num1,num2:IntArr;var numResult:IntArr);
     class procedure GetNot(const num1:IntArr;var numResult:IntArr);
     class procedure GetXOR(const num1,num2:IntArr;var numResult:IntArr);
+    class procedure GetAndOld(num1,num2:IntArr;var numResult:IntArr);
+    class procedure GetOrOld(num1,num2:IntArr;var numResult:IntArr);
+    class procedure GetNotOld(const num1:IntArr;var numResult:IntArr);
+    class procedure GetXOROld(const num1,num2:IntArr;var numResult:IntArr);
     class procedure SumInt(num1,num2:IntArr;var numResult:IntArr);
     class procedure SumIntMold(num1,num2:IntArr;var numResult:IntArr);
     class procedure SubInt(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
@@ -378,7 +382,9 @@ type
     class procedure MulInt(num1,num2:IntArr;var numResult:IntArr);
     class procedure MulIntSum(num1,num2:IntArr;var numResult:IntArr);
     class procedure MulIntBit(num1,num2:IntArr;var numResult:IntArr);
+    class procedure MulIntMold(num1,num2:IntArr;var numResult:IntArr);
     class procedure DivInt(num1,num2:IntArr;var numResult:IntArr);
+    class procedure DivIntMold(num1,num2:IntArr;var numResult:IntArr);
     class procedure MulDivInt(num1,num2:IntArr;var numResult:IntArr;const doMul:Boolean);
     class procedure xPowerIntArr(Base,Power:IntArr;var numResult:IntArr);
     class procedure StrToIntArr(AStr:String;var numResult:IntArr);
@@ -504,7 +510,7 @@ begin
   if(Length(num)=0)then Exit;
   i:=Length(num);
   ArrMath.Shift(isLeft,isSet,num);
-  if(isLeft=False)then SetLength(num,i);
+  SetLength(num,i);
 end;
 
 procedure Shift(isLeft: Boolean; var num: Number);
@@ -515,7 +521,7 @@ begin
   if(Length(num)=0)then Exit;
   i:=Length(num);
   ArrMath.Shift(isLeft,False,num);
-  if(isLeft=False)then SetLength(num,i);
+  SetLength(num,i);
 end;
 
 procedure ShiftPace(isLeft: Boolean; const PaceBaseOne: Integer; var num: Number
@@ -527,7 +533,7 @@ begin
   if(Length(num)=0)then Exit;
   i:=Length(num);
   ArrMath.Shift(isLeft,PaceBaseOne,num);
-  if(isLeft=False)then SetLength(num,i);
+  SetLength(num,i);
 end;
 
 procedure ShiftLeft(var num: Number);
@@ -4641,13 +4647,11 @@ end;
 { ArrMath }
 
 class procedure ArrMath.NumberToNumber(num: Number; var ValueResult: Number);
-var
-  i:Integer;
 begin
   SetLength(ValueResult,0);
   if(Length(num)=0)then Exit;
   SetLength(ValueResult,Length(num));
-  for i:=0 to (Length(ValueResult)-1)do ValueResult[i]:=num[i];
+  Move(num[0],ValueResult[0],Length(num));
 end;
 
 class function ArrMath.RR(const x: Real): Integer;
@@ -4698,26 +4702,13 @@ end;
 
 class function ArrMath.BitsLength(const num: IntArr): Integer;
 begin
-  Result:=0;
   Result:=8*Length(num);
 end;
 
 class procedure ArrMath.SetInt(const num: IntArr; var numResult: IntArr);
-var
-  i:Integer;
 begin
   SetLength(numResult,Length(num));
-  for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
-end;
-
-class procedure ArrMath.ReverseInt(const num: IntArr; var numResult: IntArr);
-var
-  i,j:Integer;
-begin
-  SetLength(numResult,0);
-  SetLength(numResult,Length(num));
-  for i:=0 to (Length(num)-1)do
-    for j:=0 to 7 do if(self.IsBitSet(num[i],j)=True)then self.SetBit(numResult[(Length(numResult)-1)-i],7-j);
+  move(num[0],numResult[0],Length(num));
 end;
 
 class function ArrMath.isIntZero(const num: IntArr): Boolean;
@@ -4748,6 +4739,148 @@ begin
 end;
 
 class procedure ArrMath.Shift(const isLeft, isSet: Boolean; var num: IntArr);
+var
+  i:Integer;
+  TArr1:IntArr;
+  TArr2:Array of Boolean;
+begin
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(num));
+  SetLength(TArr2,Length(num)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for i:=0 to (Length(num)-1)do TArr2[i+1]:=self.IsBitSet(num[i],7);
+    for i:=0 to (Length(num)-1)do TArr1[i]:=num[i] shl 1;
+    for i:=0 to (Length(num)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+    if(TArr2[Length(TArr2)-1]=True)then begin
+      SetLength(TArr1,Length(TArr1)+1);
+      self.SetBit(TArr1[Length(TArr1)-1],0);
+    end;
+    if(isSet=True)then self.SetBit(TArr1[0],0);
+  end else
+  if(isLeft=True)then begin
+    for i:=(Length(num)-1) downto 0 do TArr2[i]:=self.IsBitSet(num[i],0);
+    for i:=0 to (Length(num)-1)do TArr2[i]:=TArr2[i+1];
+    SetLength(TArr2,Length(num));TArr2[Length(TArr2)-1]:=False;
+    for i:=(Length(num)-1) downto 0 do TArr1[i]:=num[i] shr 1;
+    for i:=(Length(num)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],7);
+    if(isSet=True)then self.SetBit(TArr1[Length(TArr1)-1],7);
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  self.SetInt(TArr1,num);
+end;
+
+class procedure ArrMath.Shift(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+var
+  i,j:Integer;
+  TArr1:IntArr;
+  TArr2:Array of Boolean;
+begin
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(num));
+  SetLength(TArr2,Length(num)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=0 to (Length(num)-1)do TArr2[i+1]:=self.IsBitSet(num[i],7);
+      for i:=0 to (Length(num)-1)do TArr1[i]:=num[i] shl 1;
+      for i:=0 to (Length(num)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+      if(TArr2[Length(TArr2)-1]=True)then begin
+        SetLength(TArr1,Length(TArr1)+1);
+        self.SetBit(TArr1[Length(TArr1)-1],0);
+      end;
+    end;
+  end else
+  if(isLeft=True)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=(Length(num)-1) downto 0 do TArr2[i]:=self.IsBitSet(num[i],0);
+      for i:=0 to (Length(num)-1)do TArr2[i]:=TArr2[i+1];
+      SetLength(TArr2,Length(num));TArr2[Length(TArr2)-1]:=False;
+      for i:=(Length(num)-1) downto 0 do TArr1[i]:=num[i] shr 1;
+      for i:=(Length(num)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],7);
+    end;
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  self.SetInt(TArr1,num);
+end;
+
+class procedure ArrMath.Shift_Old1(const isLeft, isSet: Boolean; var num: IntArr
+  );
+var
+  i:Integer;
+  AByte:Byte;
+  bool1:Boolean;
+begin
+  AByte:=0;
+  bool1:=False;
+  if(isLeft=False)then begin
+    for i:=0 to (Length(num)-1)do begin
+      AByte:=num[i];
+      num[i]:=(num[i]*2);
+      if(bool1=True)then self.SetBit(num[i],0);
+      bool1:=self.IsBitSet(AByte,7);
+    end;
+    if(bool1=True)then begin
+      SetLength(num,Length(num)+1);
+      self.SetBit(num[Length(num)-1],0);
+    end;
+    if(isSet=True)then self.SetBit(num[0],0);
+  end else
+  if(isLeft=True)then begin
+    for i:=(Length(num)-1) downto 0 do begin
+      AByte:=num[i];
+      num[i]:=self.RR(num[i]/2);
+      if(bool1=True)then self.SetBit(num[i],7);
+      bool1:=self.IsBitSet(AByte,0);
+    end;
+    if(isSet=True)then self.SetBit(num[Length(num)-1],7);
+  end;
+  self.CutSome(num,num);
+  if(Length(num)=0)then SetLength(num,1);
+end;
+
+class procedure ArrMath.Shift_Old1(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+var
+  i,j:Integer;
+  AByte:Byte;
+  bool1:Boolean;
+begin
+  AByte:=0;
+  bool1:=False;
+  if(PaceBaseOne<0)then PaceBaseOne:=PaceBaseOne*(-1);
+  if(isLeft=False)then begin
+    for j:=1 to PaceBaseOne do begin
+      if(self.IsBitSet(num[Length(num)-1],7)=True)then SetLength(num,Length(num)+1);
+      for i:=0 to (Length(num)-1)do begin
+        AByte:=num[i];
+        num[i]:=(num[i]*2);
+        if(bool1=True)then self.SetBit(num[i],0);
+        bool1:=self.IsBitSet(AByte,7);
+      end;
+    end;
+  end else
+  if(isLeft=True)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=(Length(num)-1) downto 0 do begin
+        AByte:=num[i];
+        num[i]:=self.RR(num[i]/2);
+        if(bool1=True)then self.SetBit(num[i],7);
+        bool1:=self.IsBitSet(AByte,0);
+      end;
+    end;
+  end;
+  self.CutSome(num,num);
+  if(Length(num)=0)then SetLength(num,1);
+end;
+
+class procedure ArrMath.Shift_Old0(const isLeft, isSet: Boolean; var num: IntArr
+  );
 var
   i,j:Integer;
   TArr1:IntArr;
@@ -4796,7 +4929,7 @@ begin
   SetLength(TArr1,0);
 end;
 
-class procedure ArrMath.Shift(const isLeft: Boolean; PaceBaseOne: Integer;
+class procedure ArrMath.Shift_Old0(const isLeft: Boolean; PaceBaseOne: Integer;
   var num: IntArr);
 var
   i:Integer;
@@ -4880,24 +5013,6 @@ end;
 
 class function ArrMath.isNum1Bigger(var num1, num2: IntArr): Byte;
 var
-  i,j:Integer;
-  bool1,bool2:Boolean;
-begin
-  for i:=(Length(num1)-1) downto 0 do begin
-    for j:=7 downto 0 do begin
-      bool1:=False;
-      bool2:=False;
-      if(self.IsBitSet(num1[i],j)=True)then bool1:=True;
-      if(self.IsBitSet(num2[i],j)=True)then bool2:=True;
-      if(bool1=True)and(bool2=False)then begin Result:=1; Exit; end else
-      if(bool1=False)and(bool2=True)then begin Result:=0; Exit; end;
-    end;
-  end;
-  Result:=2;
-end;
-
-class function ArrMath.isNum1Bigger(var num1, num2: TUNum32Arr): Byte;
-var
   i:Integer;
 begin
   for i:=(Length(num1)-1) downto 0 do begin
@@ -4908,12 +5023,6 @@ begin
 end;
 
 class function ArrMath.isNum1BiggerAlign(num1, num2: IntArr): Byte;
-begin
-  self.AlignNums(num1,num2);
-  Result:=self.isNum1Bigger(num1,num2);
-end;
-
-class function ArrMath.isNum1BiggerAlign(num1, num2: TUNum32Arr): Byte;
 begin
   self.AlignNums(num1,num2);
   Result:=self.isNum1Bigger(num1,num2);
@@ -4990,12 +5099,6 @@ begin
   if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
 end;
 
-class procedure ArrMath.AlignNums(var num1, num2: TUNum32Arr);
-begin
-  if(Length(num1)>Length(num2))then SetLength(num2,Length(num1)) else
-  if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
-end;
-
 class procedure ArrMath.CutSome(num: IntArr; var numResult: IntArr);
 var
   i:Integer;
@@ -5017,6 +5120,16 @@ begin
   SetLength(num,Length(numResult));
   for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+end;
+
+class procedure ArrMath.CutSome(var numResult: IntArr);
+var
+  TArr1:IntArr;
+begin
+  TArr1:=nil;
+  self.SetInt(numResult,TArr1);
+  self.CutSome(TArr1,numResult);
+  SetLength(TArr1,0);
 end;
 
 class procedure ArrMath.InitBitPos(out num: TBitPos);
@@ -5143,6 +5256,61 @@ end;
 
 class procedure ArrMath.GetAnd(num1, num2: IntArr; var numResult: IntArr);
 var
+  i:Integer;
+begin
+  SetLength(numResult,0);
+  SetLength(numResult,Length(numResult)+1);numResult[Length(numResult)-1]:=0;
+  if(Length(num1)=0)and(Length(num2)=0)then Exit;
+  self.AlignNums(num1,num2);
+  SetLength(numResult,Length(num1));
+  for i:=0 to (Length(num1)-1)do numResult[i]:=(num1[i] And num2[i]);
+end;
+
+class procedure ArrMath.GetOr(num1, num2: IntArr; var numResult: IntArr);
+var
+  i:Integer;
+begin
+  SetLength(numResult,0);
+  SetLength(numResult,Length(numResult)+1);numResult[Length(numResult)-1]:=0;
+  if(Length(num1)=0)and(Length(num2)=0)then Exit;
+  self.AlignNums(num1,num2);
+  SetLength(numResult,Length(num1));
+  for i:=0 to (Length(num1)-1)do numResult[i]:=(num1[i] Or num2[i]);
+end;
+
+class procedure ArrMath.GetNot(const num1: IntArr; var numResult: IntArr);
+var
+  i:Integer;
+begin
+  SetLength(numResult,0);
+  SetLength(numResult,Length(numResult)+1);numResult[Length(numResult)-1]:=0;
+  if(Length(num1)=0)then Exit;
+  SetLength(numResult,Length(num1));
+  for i:=0 to (Length(num1)-1)do numResult[i]:=(Not num1[i]);
+end;
+
+class procedure ArrMath.GetXOR(const num1, num2: IntArr; var numResult: IntArr);
+var
+  N1,N2,N3,N4:IntArr;
+begin
+  N1:=nil;
+  N2:=nil;
+  N3:=nil;
+  N4:=nil;
+  SetLength(numResult,0);
+  self.GetNot(num1,N1);
+  self.GetAnd(N1,num2,N2);
+  self.GetNot(num2,N3);
+  self.GetAnd(num1,N3,N4);
+  self.GetOr(N4,N2,numResult);
+  SetLength(N1,0);
+  SetLength(N2,0);
+  SetLength(N3,0);
+  SetLength(N4,0);
+end;
+
+class procedure ArrMath.GetAndOld(num1, num2: IntArr; var numResult: IntArr);
+var
   TBPosMin,TBPosMax:TBitPos;
   bool1,bool2:Boolean;
 begin
@@ -5172,7 +5340,7 @@ begin
   if(bool1=True)and(bool2=True)then self.BitPosAddSetArr(TBPosMin,numResult);
 end;
 
-class procedure ArrMath.GetOr(num1, num2: IntArr; var numResult: IntArr);
+class procedure ArrMath.GetOrOld(num1, num2: IntArr; var numResult: IntArr);
 var
   TBPosMin,TBPosMax:TBitPos;
   bool1,bool2:Boolean;
@@ -5203,7 +5371,7 @@ begin
   if(bool1=True)or(bool2=True)then self.BitPosAddSetArr(TBPosMin,numResult);
 end;
 
-class procedure ArrMath.GetNot(const num1: IntArr; var numResult: IntArr);
+class procedure ArrMath.GetNotOld(const num1: IntArr; var numResult: IntArr);
 var
   TBPosMin,TBPosMax:TBitPos;
   bool1:Boolean;
@@ -5229,7 +5397,8 @@ begin
   if(bool1=False)then self.BitPosAddSetArr(TBPosMin,numResult);
 end;
 
-class procedure ArrMath.GetXOR(const num1, num2: IntArr; var numResult: IntArr);
+class procedure ArrMath.GetXOROld(const num1, num2: IntArr;
+  var numResult: IntArr);
 var
   N1,N2,N3,N4:IntArr;
 begin
@@ -5238,11 +5407,11 @@ begin
   N3:=nil;
   N4:=nil;
   SetLength(numResult,0);
-  self.GetNot(num1,N1);
-  self.GetAnd(N1,num2,N2);
-  self.GetNot(num2,N3);
-  self.GetAnd(num1,N3,N4);
-  self.GetOr(N4,N2,numResult);
+  self.GetNotOld(num1,N1);
+  self.GetAndOld(N1,num2,N2);
+  self.GetNotOld(num2,N3);
+  self.GetAndOld(num1,N3,N4);
+  self.GetOrOld(N4,N2,numResult);
   SetLength(N1,0);
   SetLength(N2,0);
   SetLength(N3,0);
@@ -5287,36 +5456,21 @@ end;
 
 class procedure ArrMath.SumIntMold(num1, num2: IntArr; var numResult: IntArr);
 var
-  TArr1,TArr2,TArr3:TUNum32Arr;
-  ACarry:UInt32;
   i:Integer;
+  TArr1:Array of Byte;
+  TArr2:IntArr;
 begin
   SetLength(numResult,0);
+  self.AlignNums(num1,num2);
   TArr1:=nil;
   TArr2:=nil;
-  TArr3:=nil;
-
-  SetLength(num1,(self.RR(Length(num1)/SizeOf(UInt32))+1)*SizeOf(UInt32));
-  SetLength(num2,(self.RR(Length(num2)/SizeOf(UInt32))+1)*SizeOf(UInt32));
-  self.AlignNums(num1,num2);
-  SetLength(TArr1,self.RR(Length(num1)/SizeOf(UInt32)));
-  SetLength(TArr2,self.RR(Length(num2)/SizeOf(UInt32)));
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(UInt32))+1);
-  Move(num1[0],TArr1[0],Length(num1));
-  Move(num2[0],TArr2[0],Length(num2));
-
-  ACarry:=0;
-  for i:=0 to (Length(TArr1)-1)do begin
-    TArr3[i]:=TArr1[i]+TArr2[i]+ACarry;
-    if(TArr3[i]<TArr1[i])and(TArr3[i]<TArr2[i])then ACarry:=1 else ACarry:=0;
-  end;
-  if(ACarry=1)then TArr3[Length(TArr3)-1]:=ACarry;
-
-  SetLength(numResult,Length(TArr3)*SizeOf(UInt32));
-  Move(TArr3[0],numResult[0],Length(TArr3)*SizeOf(UInt32));
-  SetLength(TArr1,0);
-  SetLength(TArr2,0);
-  SetLength(TArr3,0);
+  SetLength(TArr1,Length(num1)+1);
+  SetLength(TArr2,Length(num1)+1);
+  for i:=0 to (Length(num1)-1)do TArr2[i]:=num1[i]+num2[i];
+  for i:=0 to (Length(num1)-1)do TArr1[i+1]:=Byte((TArr2[i]<num1[i])and(TArr2[i]<num2[i]));
+  for i:=0 to (Length(num1)-1)do TArr2[i]:=TArr2[i]+TArr1[i];
+  if(TArr1[Length(TArr1)-1]=0)then SetLength(TArr2,Length(TArr2)-1)else TArr2[Length(TArr2)-1]:=TArr2[Length(TArr2)-1]+1;
+  self.SetInt(TArr2,numResult);
 end;
 
 class procedure ArrMath.SubInt(num1, num2: IntArr; var numResult: IntArr; out
@@ -5376,53 +5530,31 @@ end;
 class procedure ArrMath.SubIntMold(num1, num2: IntArr; var numResult: IntArr;
   out num1Bigger: Byte);
 var
-  TArr1,TArr2,TArr3:TUNum32Arr;
-procedure Cal1(var TArrA,TArrB:TUNum32Arr);
-var
-  ACarry:UInt32;
   i:Integer;
-begin
-  ACarry:=0;
-  for i:=0 to (Length(TArrA)-1)do begin
-    TArr3[i]:=TArrA[i]-TArrB[i]-ACarry;
-    if(TArr3[i]>TArrA[i])and(TArr3[i]>TArrB[i])then ACarry:=1 else ACarry:=0;
-  end;
-end;
+  TArr1:Array of Byte;
+  TArr2:IntArr;
 begin
   SetLength(numResult,0);
+  self.AlignNums(num1,num2);
   TArr1:=nil;
   TArr2:=nil;
-  TArr3:=nil;
-
-  SetLength(num1,(self.RR(Length(num1)/SizeOf(UInt32))+1)*SizeOf(UInt32));
-  SetLength(num2,(self.RR(Length(num2)/SizeOf(UInt32))+1)*SizeOf(UInt32));
-  self.AlignNums(num1,num2);
-  SetLength(TArr1,self.RR(Length(num1)/SizeOf(UInt32)));
-  SetLength(TArr2,self.RR(Length(num2)/SizeOf(UInt32)));
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(UInt32))+1);
-  Move(num1[0],TArr1[0],Length(num1));
-  Move(num2[0],TArr2[0],Length(num2));
-
-  num1Bigger:=self.isNum1Bigger(TArr1,TArr2);
+  SetLength(TArr1,Length(num1)+1);
+  SetLength(TArr2,Length(num1));
+  num1Bigger:=self.isNum1Bigger(num1,num2);
   if(num1Bigger=0)then begin
-    Cal1(TArr2,TArr1);
+    for i:=0 to (Length(num1)-1)do TArr2[i]:=num2[i]-num1[i];
+    for i:=0 to (Length(num1)-1)do TArr1[i+1]:=Byte(TArr2[i]>num1[i]);
+    for i:=0 to (Length(num1)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
   end else
   if(num1Bigger=1)then begin
-    Cal1(TArr1,TArr2);
+    for i:=0 to (Length(num1)-1)do TArr2[i]:=num1[i]-num2[i];
+    for i:=0 to (Length(num1)-1)do TArr1[i+1]:=Byte(TArr2[i]>num1[i]);
+    for i:=0 to (Length(num1)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
   end else begin
-    SetLength(numResult,1);
-    numResult[0]:=0;
-    SetLength(TArr1,0);
-    SetLength(TArr2,0);
-    SetLength(TArr3,0);
-    Exit;
+    SetLength(TArr2,1);
+    TArr2[0]:=0;
   end;
-
-  SetLength(numResult,Length(TArr3)*SizeOf(UInt32));
-  Move(TArr3[0],numResult[0],Length(TArr3)*SizeOf(UInt32));
-  SetLength(TArr1,0);
-  SetLength(TArr2,0);
-  SetLength(TArr3,0);
+  self.SetInt(TArr2,numResult);
 end;
 
 class procedure ArrMath.SumSubInt(num1, num2: IntArr; var numResult: IntArr);
@@ -5617,6 +5749,17 @@ begin
   if(CData0=1)then self.BitPosAddSetArr(n1PosCount,numResult);
 end;
 
+class procedure ArrMath.MulIntMold(num1, num2: IntArr; var numResult: IntArr);
+var
+  i:Integer;
+begin
+  SetLength(numResult,1);numResult[0]:=0;
+  for i:=0 to (self.BitsLength(num1)-1)do begin
+    if(self.IsBitSet(num1[self.RR(i/8)],i-(self.RR(i/8)*8))=True)then self.SumIntMold(numResult,num2,numResult);
+    self.Shift(False,False,num2);
+  end;
+end;
+
 class procedure ArrMath.DivInt(num1, num2: IntArr; var numResult: IntArr);
 var
   i:Integer;
@@ -5653,6 +5796,26 @@ begin
   SetLength(TArr3,0);
 end;
 
+class procedure ArrMath.DivIntMold(num1, num2: IntArr; var numResult: IntArr);
+var
+  AMode,Num1Big:Byte;
+  TArr1,TArr2:IntArr;
+begin
+  SetLength(numResult,0);
+  TArr1:=nil;SetLength(TArr1,1);TArr1[0]:=0;
+  TArr2:=nil;SetLength(TArr2,1);TArr2[0]:=0;
+  while(True)do begin
+    AMode:=self.isNum1BiggerAlign(num1,TArr1);
+    if(AMode=0)then begin self.SubIntMold([1],TArr2,TArr2,Num1Big);break;end else
+    if(AMode=1)then begin
+      self.SumIntMold(TArr1,num2,TArr1);
+      self.SumIntMold([1],TArr2,TArr2);
+    end else
+    if(AMode=2)then break;
+  end;
+  self.SetInt(TArr2,numResult);
+end;
+
 class procedure ArrMath.MulDivInt(num1, num2: IntArr; var numResult: IntArr;
   const doMul: Boolean);
 var
@@ -5661,35 +5824,43 @@ begin
   SetLength(numResult,0);
   if(Length(num1)=0)then Exit;
   if(Length(num2)=0)then Exit;
-  bool1:=self.isPositive(num1);
-  bool2:=self.isPositive(num2);
+  bool1:=self.isPositiveOrZero(num1);
+  bool2:=self.isPositiveOrZero(num2);
   if(self.isIntZero(num2)=True)and(doMul=False)then Exit;
   if(bool1=False)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
   end else
   if(bool1=True)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
   end else
   if(bool1=False)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
   end else
   if(bool1=True)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=False)then self.DivInt(num1,num2,numResult);
+    if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
   end;
   if(Length(numResult)>1)then begin
