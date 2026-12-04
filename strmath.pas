@@ -315,6 +315,9 @@ const
 type
 
   TNumArr = Array of Integer;
+  TNumUInt16 = Array of UInt16;
+  TNumUInt32 = Array of UInt32;
+  TNumUInt64 = Array of UInt64;
 
   TBitPos = Record
     ByteAtBaseZero:Integer;
@@ -330,14 +333,37 @@ type
     class function unNum(const x:Integer):Integer;
     class function unNum(const x:Real):Real;
     class procedure SetBit(var B:Byte;const PosBaseZero:Byte);
+    class procedure SetBit(var B:UInt16;const PosBaseZero:Byte);
+    class procedure SetBit(var B:UInt32;const PosBaseZero:Byte);
+    class procedure SetBit(var B:UInt64;const PosBaseZero:Byte);
     class procedure ClearBit(var B:Byte;const PosBaseZero:Byte);
+    class procedure ClearBit(var B:UInt16;const PosBaseZero:Byte);
+    class procedure ClearBit(var B:UInt32;const PosBaseZero:Byte);
+    class procedure ClearBit(var B:UInt64;const PosBaseZero:Byte);
     class procedure ReverseBit(var B:Byte;const PosBaseZero:Byte);
+    class procedure ReverseBit(var B:UInt16;const PosBaseZero:Byte);
+    class procedure ReverseBit(var B:UInt32;const PosBaseZero:Byte);
+    class procedure ReverseBit(var B:UInt64;const PosBaseZero:Byte);
     class function IsBitSet(B:Byte;const PosBaseZero:Byte):Boolean;
+    class function IsBitSet(B:UInt16;const PosBaseZero:Byte):Boolean;
+    class function IsBitSet(B:UInt32;const PosBaseZero:Byte):Boolean;
+    class function IsBitSet(B:UInt64;const PosBaseZero:Byte):Boolean;
     class procedure BitsToStr(const num:IntArr;var AStrBits:String);
     class function BitsLength(const num:IntArr):Integer;
     class procedure SetInt(const num:IntArr;var numResult:IntArr);
+    class procedure SetInt(const num:TNumUInt16;var numResult:TNumUInt16);
+    class procedure SetInt(const num:TNumUInt32;var numResult:TNumUInt32);
+    class procedure SetInt(const num:TNumUInt64;var numResult:TNumUInt64);
     class function isIntZero(const num:IntArr):Boolean;
     class procedure MatchLength(const isLeft:Boolean;const num:IntArr;var numResult:IntArr);
+    class procedure Shift_1B(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_1B(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
+    class procedure Shift_16B(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_16B(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
+    class procedure Shift_32B(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_32B(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
+    class procedure Shift_64B(const isLeft,isSet:Boolean;var num:IntArr);
+    class procedure Shift_64B(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
     class procedure Shift(const isLeft,isSet:Boolean;var num:IntArr);
     class procedure Shift(const isLeft:Boolean;PaceBaseOne:Integer;var num:IntArr);
     class procedure Shift_Old1(const isLeft,isSet:Boolean;var num:IntArr);
@@ -348,13 +374,28 @@ type
     class function isPositive(var num:IntArr):Boolean;
     class function isPositiveOrZero(var num:IntArr):Boolean;
     class function isNum1Bigger(var num1,num2:IntArr):Byte;
+    class function isNum1Bigger(var num1,num2:TNumUInt16):Byte;
+    class function isNum1Bigger(var num1,num2:TNumUInt32):Byte;
+    class function isNum1Bigger(var num1,num2:TNumUInt64):Byte;
     class function isNum1BiggerAlign(num1,num2:IntArr):Byte;
+    class function isNum1BiggerAlign(num1,num2:TNumUInt16):Byte;
+    class function isNum1BiggerAlign(num1,num2:TNumUInt32):Byte;
+    class function isNum1BiggerAlign(num1,num2:TNumUInt64):Byte;
     class function isIntNumber(const Digit:String):Boolean;
     class function GetIntDigit(const Digit:Byte):String;
     class procedure InitZeroToNine(const isNeg:Boolean;const Digit:Byte;var num:IntArr);
     class procedure AlignNums(var num1,num2:IntArr);
+    class procedure AlignNums(var num1,num2:TNumUInt16);
+    class procedure AlignNums(var num1,num2:TNumUInt32);
+    class procedure AlignNums(var num1,num2:TNumUInt64);
     class procedure CutSome(num:IntArr;var numResult:IntArr);
+    class procedure CutSome(num:TNumUInt16;var numResult:TNumUInt16);
+    class procedure CutSome(num:TNumUInt32;var numResult:TNumUInt32);
+    class procedure CutSome(num:TNumUInt64;var numResult:TNumUInt64);
     class procedure CutSome(var numResult:IntArr);
+    class procedure CutSome(var numResult:TNumUInt16);
+    class procedure CutSome(var numResult:TNumUInt32);
+    class procedure CutSome(var numResult:TNumUInt64);
     class procedure InitBitPos(out num:TBitPos);
     class procedure SetBitPosZero(var num:TBitPos);
     class procedure CopyBitPos(const CopyNum:TBitPos;var ToNum:TBitPos);
@@ -376,8 +417,16 @@ type
     class procedure GetXOROld(const num1,num2:IntArr;var numResult:IntArr);
     class procedure SumInt(num1,num2:IntArr;var numResult:IntArr);
     class procedure SumIntMold(num1,num2:IntArr;var numResult:IntArr);
+    class procedure SumIntMold_1B(num1,num2:IntArr;var numResult:IntArr);
+    class procedure SumIntMold_16B(num1,num2:IntArr;var numResult:IntArr);
+    class procedure SumIntMold_32B(num1,num2:IntArr;var numResult:IntArr);
+    class procedure SumIntMold_64B(num1,num2:IntArr;var numResult:IntArr);
     class procedure SubInt(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
     class procedure SubIntMold(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
+    class procedure SubIntMold_1B(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
+    class procedure SubIntMold_16B(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
+    class procedure SubIntMold_32B(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
+    class procedure SubIntMold_64B(num1,num2:IntArr;var numResult:IntArr;out num1Bigger:Byte);
     class procedure SumSubInt(num1,num2:IntArr;var numResult:IntArr);
     class procedure MulInt(num1,num2:IntArr;var numResult:IntArr);
     class procedure MulIntSum(num1,num2:IntArr;var numResult:IntArr);
@@ -4677,7 +4726,37 @@ begin
   B:=B or (1 shl PosBaseZero);
 end;
 
+class procedure ArrMath.SetBit(var B: UInt16; const PosBaseZero: Byte);
+begin
+  B:=B or (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.SetBit(var B: UInt32; const PosBaseZero: Byte);
+begin
+  B:=B or (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.SetBit(var B: UInt64; const PosBaseZero: Byte);
+begin
+  B:=B or (1 shl PosBaseZero);
+end;
+
 class procedure ArrMath.ClearBit(var B: Byte; const PosBaseZero: Byte);
+begin
+  B:=B and not (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.ClearBit(var B: UInt16; const PosBaseZero: Byte);
+begin
+  B:=B and not (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.ClearBit(var B: UInt32; const PosBaseZero: Byte);
+begin
+  B:=B and not (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.ClearBit(var B: UInt64; const PosBaseZero: Byte);
 begin
   B:=B and not (1 shl PosBaseZero);
 end;
@@ -4687,7 +4766,37 @@ begin
   B:=B xor (1 shl PosBaseZero);
 end;
 
+class procedure ArrMath.ReverseBit(var B: UInt16; const PosBaseZero: Byte);
+begin
+  B:=B xor (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.ReverseBit(var B: UInt32; const PosBaseZero: Byte);
+begin
+  B:=B xor (1 shl PosBaseZero);
+end;
+
+class procedure ArrMath.ReverseBit(var B: UInt64; const PosBaseZero: Byte);
+begin
+  B:=B xor (1 shl PosBaseZero);
+end;
+
 class function ArrMath.IsBitSet(B: Byte; const PosBaseZero: Byte): Boolean;
+begin
+  Result:=(B and (1 shl PosBaseZero)) <> 0;
+end;
+
+class function ArrMath.IsBitSet(B: UInt16; const PosBaseZero: Byte): Boolean;
+begin
+  Result:=(B and (1 shl PosBaseZero)) <> 0;
+end;
+
+class function ArrMath.IsBitSet(B: UInt32; const PosBaseZero: Byte): Boolean;
+begin
+  Result:=(B and (1 shl PosBaseZero)) <> 0;
+end;
+
+class function ArrMath.IsBitSet(B: UInt64; const PosBaseZero: Byte): Boolean;
 begin
   Result:=(B and (1 shl PosBaseZero)) <> 0;
 end;
@@ -4709,6 +4818,27 @@ class procedure ArrMath.SetInt(const num: IntArr; var numResult: IntArr);
 begin
   SetLength(numResult,Length(num));
   move(num[0],numResult[0],Length(num));
+end;
+
+class procedure ArrMath.SetInt(const num: TNumUInt16; var numResult: TNumUInt16
+  );
+begin
+  SetLength(numResult,Length(num));
+  move(num[0],numResult[0],Length(num)*SizeOf(UInt16));
+end;
+
+class procedure ArrMath.SetInt(const num: TNumUInt32; var numResult: TNumUInt32
+  );
+begin
+  SetLength(numResult,Length(num));
+  move(num[0],numResult[0],Length(num)*SizeOf(UInt32));
+end;
+
+class procedure ArrMath.SetInt(const num: TNumUInt64; var numResult: TNumUInt64
+  );
+begin
+  SetLength(numResult,Length(num));
+  move(num[0],numResult[0],Length(num)*SizeOf(UInt64));
 end;
 
 class function ArrMath.isIntZero(const num: IntArr): Boolean;
@@ -4738,7 +4868,7 @@ begin
     end;
 end;
 
-class procedure ArrMath.Shift(const isLeft, isSet: Boolean; var num: IntArr);
+class procedure ArrMath.Shift_1B(const isLeft, isSet: Boolean; var num: IntArr);
 var
   i:Integer;
   TArr1:IntArr;
@@ -4772,7 +4902,7 @@ begin
   self.SetInt(TArr1,num);
 end;
 
-class procedure ArrMath.Shift(const isLeft: Boolean; PaceBaseOne: Integer;
+class procedure ArrMath.Shift_1B(const isLeft: Boolean; PaceBaseOne: Integer;
   var num: IntArr);
 var
   i,j:Integer;
@@ -4807,6 +4937,323 @@ begin
   self.CutSome(TArr1);
   if(Length(TArr1)=0)then SetLength(TArr1,1);
   self.SetInt(TArr1,num);
+end;
+
+class procedure ArrMath.Shift_16B(const isLeft, isSet: Boolean; var num: IntArr
+  );
+type
+  ByteSingle = UInt16;
+const
+  ByteSingleBitSize = 15;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+    for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+    for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+    if(TArr2[Length(TArr2)-1]=True)then begin
+      SetLength(TArr1,Length(TArr1)+1);
+      self.SetBit(TArr1[Length(TArr1)-1],0);
+    end;
+    if(isSet=True)then self.SetBit(TArr1[0],0);
+  end else
+  if(isLeft=True)then begin
+    for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+    SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+    for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+    for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    if(isSet=True)then self.SetBit(TArr1[Length(TArr1)-1],ByteSingleBitSize);
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift_16B(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+type
+  ByteSingle = UInt16;
+const
+  ByteSingleBitSize = 15;
+var
+  i,j:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+      for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+      for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+      if(TArr2[Length(TArr2)-1]=True)then begin
+        SetLength(TArr1,Length(TArr1)+1);
+        self.SetBit(TArr1[Length(TArr1)-1],0);
+      end;
+    end;
+  end else
+  if(isLeft=True)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+      for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+      SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+      for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+      for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    end;
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift_32B(const isLeft, isSet: Boolean; var num: IntArr
+  );
+type
+  ByteSingle = UInt32;
+const
+  ByteSingleBitSize = 31;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+    for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+    for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+    if(TArr2[Length(TArr2)-1]=True)then begin
+      SetLength(TArr1,Length(TArr1)+1);
+      self.SetBit(TArr1[Length(TArr1)-1],0);
+    end;
+    if(isSet=True)then self.SetBit(TArr1[0],0);
+  end else
+  if(isLeft=True)then begin
+    for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+    SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+    for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+    for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    if(isSet=True)then self.SetBit(TArr1[Length(TArr1)-1],ByteSingleBitSize);
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift_32B(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+type
+  ByteSingle = UInt32;
+const
+  ByteSingleBitSize = 31;
+var
+  i,j:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+      for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+      for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+      if(TArr2[Length(TArr2)-1]=True)then begin
+        SetLength(TArr1,Length(TArr1)+1);
+        self.SetBit(TArr1[Length(TArr1)-1],0);
+      end;
+    end;
+  end else
+  if(isLeft=True)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+      for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+      SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+      for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+      for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    end;
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift_64B(const isLeft, isSet: Boolean; var num: IntArr
+  );
+type
+  ByteSingle = UInt64;
+const
+  ByteSingleBitSize = 63;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+    for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+    for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+    if(TArr2[Length(TArr2)-1]=True)then begin
+      SetLength(TArr1,Length(TArr1)+1);
+      self.SetBit(TArr1[Length(TArr1)-1],0);
+    end;
+    if(isSet=True)then self.SetBit(TArr1[0],0);
+  end else
+  if(isLeft=True)then begin
+    for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+    SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+    for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+    for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    if(isSet=True)then self.SetBit(TArr1[Length(TArr1)-1],ByteSingleBitSize);
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift_64B(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+type
+  ByteSingle = UInt64;
+const
+  ByteSingleBitSize = 63;
+var
+  i,j:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of Boolean;
+
+  TArr3:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  Move(num[0],TArr3[0],Length(num));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3));
+  SetLength(TArr2,Length(TArr3)+1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+  if(isLeft=False)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=0 to (Length(TArr3)-1)do TArr2[i+1]:=self.IsBitSet(TArr3[i],ByteSingleBitSize);
+      for i:=0 to (Length(TArr3)-1)do TArr1[i]:=TArr3[i] shl 1;
+      for i:=0 to (Length(TArr3)-1)do if(TArr2[i])then self.SetBit(TArr1[i],0);
+      if(TArr2[Length(TArr2)-1]=True)then begin
+        SetLength(TArr1,Length(TArr1)+1);
+        self.SetBit(TArr1[Length(TArr1)-1],0);
+      end;
+    end;
+  end else
+  if(isLeft=True)then begin
+    for j:=1 to PaceBaseOne do begin
+      for i:=(Length(TArr3)-1) downto 0 do TArr2[i]:=self.IsBitSet(TArr3[i],0);
+      for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i+1];
+      SetLength(TArr2,Length(TArr3));TArr2[Length(TArr2)-1]:=False;
+      for i:=(Length(TArr3)-1) downto 0 do TArr1[i]:=TArr3[i] shr 1;
+      for i:=(Length(TArr3)-1) downto 0 do if(TArr2[i])then self.SetBit(TArr1[i],ByteSingleBitSize);
+    end;
+  end;
+  self.CutSome(TArr1);
+  if(Length(TArr1)=0)then SetLength(TArr1,1);
+
+  SetLength(num,Length(TArr1)*SizeOf(ByteSingle));
+  Move(TArr1[0],num[0],Length(TArr1)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.Shift(const isLeft, isSet: Boolean; var num: IntArr);
+begin
+  {$if defined(CPUINT8)}
+    self.Shift_1B(isLeft,isSet,num);
+  {$elseif defined(CPUINT16)}
+    self.Shift_16B(isLeft,isSet,num);
+  {$elseif defined(CPUINT32)}
+    self.Shift_32B(isLeft,isSet,num);
+  {$elseif defined(CPUINT64)}
+    self.Shift_64B(isLeft,isSet,num);
+    //self.Shift_1B(isLeft,isSet,num);
+  {$endif defined(CPUINT64)}
+end;
+
+class procedure ArrMath.Shift(const isLeft: Boolean; PaceBaseOne: Integer;
+  var num: IntArr);
+begin
+  {$if defined(CPUINT8)}
+    self.Shift_1B(isLeft,PaceBaseOne,num);
+  {$elseif defined(CPUINT16)}
+    self.Shift_16B(isLeft,PaceBaseOne,num);
+  {$elseif defined(CPUINT32)}
+    self.Shift_32B(isLeft,PaceBaseOne,num);
+  {$elseif defined(CPUINT64)}
+    self.Shift_64B(isLeft,PaceBaseOne,num);
+    //self.Shift_1B(isLeft,PaceBaseOne,num);
+  {$endif defined(CPUINT64)}
 end;
 
 class procedure ArrMath.Shift_Old1(const isLeft, isSet: Boolean; var num: IntArr
@@ -5022,7 +5469,58 @@ begin
   Result:=2;
 end;
 
+class function ArrMath.isNum1Bigger(var num1, num2: TNumUInt16): Byte;
+var
+  i:Integer;
+begin
+  for i:=(Length(num1)-1) downto 0 do begin
+    If(num1[i]>num2[i])then begin Result:=1;Exit;end else
+    if(num1[i]<num2[i])then begin Result:=0;Exit;end;
+  end;
+  Result:=2;
+end;
+
+class function ArrMath.isNum1Bigger(var num1, num2: TNumUInt32): Byte;
+var
+  i:Integer;
+begin
+  for i:=(Length(num1)-1) downto 0 do begin
+    If(num1[i]>num2[i])then begin Result:=1;Exit;end else
+    if(num1[i]<num2[i])then begin Result:=0;Exit;end;
+  end;
+  Result:=2;
+end;
+
+class function ArrMath.isNum1Bigger(var num1, num2: TNumUInt64): Byte;
+var
+  i:Integer;
+begin
+  for i:=(Length(num1)-1) downto 0 do begin
+    If(num1[i]>num2[i])then begin Result:=1;Exit;end else
+    if(num1[i]<num2[i])then begin Result:=0;Exit;end;
+  end;
+  Result:=2;
+end;
+
 class function ArrMath.isNum1BiggerAlign(num1, num2: IntArr): Byte;
+begin
+  self.AlignNums(num1,num2);
+  Result:=self.isNum1Bigger(num1,num2);
+end;
+
+class function ArrMath.isNum1BiggerAlign(num1, num2: TNumUInt16): Byte;
+begin
+  self.AlignNums(num1,num2);
+  Result:=self.isNum1Bigger(num1,num2);
+end;
+
+class function ArrMath.isNum1BiggerAlign(num1, num2: TNumUInt32): Byte;
+begin
+  self.AlignNums(num1,num2);
+  Result:=self.isNum1Bigger(num1,num2);
+end;
+
+class function ArrMath.isNum1BiggerAlign(num1, num2: TNumUInt64): Byte;
 begin
   self.AlignNums(num1,num2);
   Result:=self.isNum1Bigger(num1,num2);
@@ -5091,9 +5589,28 @@ begin
     self.SetBit(num[0],3);
   end;
   if(isNeg=False)then self.Shift(False,True,num) else self.Shift(False,False,num);
+  self.CutSome(num);
 end;
 
 class procedure ArrMath.AlignNums(var num1, num2: IntArr);
+begin
+  if(Length(num1)>Length(num2))then SetLength(num2,Length(num1)) else
+  if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
+end;
+
+class procedure ArrMath.AlignNums(var num1, num2: TNumUInt16);
+begin
+  if(Length(num1)>Length(num2))then SetLength(num2,Length(num1)) else
+  if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
+end;
+
+class procedure ArrMath.AlignNums(var num1, num2: TNumUInt32);
+begin
+  if(Length(num1)>Length(num2))then SetLength(num2,Length(num1)) else
+  if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
+end;
+
+class procedure ArrMath.AlignNums(var num1, num2: TNumUInt64);
 begin
   if(Length(num1)>Length(num2))then SetLength(num2,Length(num1)) else
   if(Length(num2)>Length(num1))then SetLength(num1,Length(num2));
@@ -5122,9 +5639,108 @@ begin
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
 end;
 
+class procedure ArrMath.CutSome(num: TNumUInt16; var numResult: TNumUInt16);
+var
+  i:Integer;
+  bool1:Boolean;
+begin
+  bool1:=False;
+  SetLength(numResult,0);
+  for i:=(Length(num)-1) downto 0 do begin
+    if(num[i]<>0)and(bool1=False)then begin
+      bool1:=True;
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end else
+    if(bool1=True)then begin
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end;
+  end;
+  SetLength(num,Length(numResult));
+  for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
+  for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+end;
+
+class procedure ArrMath.CutSome(num: TNumUInt32; var numResult: TNumUInt32);
+var
+  i:Integer;
+  bool1:Boolean;
+begin
+  bool1:=False;
+  SetLength(numResult,0);
+  for i:=(Length(num)-1) downto 0 do begin
+    if(num[i]<>0)and(bool1=False)then begin
+      bool1:=True;
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end else
+    if(bool1=True)then begin
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end;
+  end;
+  SetLength(num,Length(numResult));
+  for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
+  for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+end;
+
+class procedure ArrMath.CutSome(num: TNumUInt64; var numResult: TNumUInt64);
+var
+  i:Integer;
+  bool1:Boolean;
+begin
+  bool1:=False;
+  SetLength(numResult,0);
+  for i:=(Length(num)-1) downto 0 do begin
+    if(num[i]<>0)and(bool1=False)then begin
+      bool1:=True;
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end else
+    if(bool1=True)then begin
+      SetLength(numResult,Length(numResult)+1);
+      numResult[Length(numResult)-1]:=num[i];
+    end;
+  end;
+  SetLength(num,Length(numResult));
+  for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
+  for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+end;
+
 class procedure ArrMath.CutSome(var numResult: IntArr);
 var
   TArr1:IntArr;
+begin
+  TArr1:=nil;
+  self.SetInt(numResult,TArr1);
+  self.CutSome(TArr1,numResult);
+  SetLength(TArr1,0);
+end;
+
+class procedure ArrMath.CutSome(var numResult: TNumUInt16);
+var
+  TArr1:TNumUInt16;
+begin
+  TArr1:=nil;
+  self.SetInt(numResult,TArr1);
+  self.CutSome(TArr1,numResult);
+  SetLength(TArr1,0);
+end;
+
+class procedure ArrMath.CutSome(var numResult: TNumUInt32);
+var
+  TArr1:TNumUInt32;
+begin
+  TArr1:=nil;
+  self.SetInt(numResult,TArr1);
+  self.CutSome(TArr1,numResult);
+  SetLength(TArr1,0);
+end;
+
+class procedure ArrMath.CutSome(var numResult: TNumUInt64);
+var
+  TArr1:TNumUInt64;
 begin
   TArr1:=nil;
   self.SetInt(numResult,TArr1);
@@ -5455,6 +6071,21 @@ begin
 end;
 
 class procedure ArrMath.SumIntMold(num1, num2: IntArr; var numResult: IntArr);
+begin
+  {$if defined(CPUINT8)}
+    self.SumIntMold_1B(num1,num2,numResult);
+  {$elseif defined(CPUINT16)}
+    self.SumIntMold_16B(num1,num2,numResult);
+  {$elseif defined(CPUINT32)}
+    self.SumIntMold_32B(num1,num2,numResult);
+  {$elseif defined(CPUINT64)}
+    //self.SumIntMold_64B(num1,num2,numResult);
+    self.SumIntMold_32B(num1,num2,numResult);
+  {$endif defined(CPUINT64)}
+end;
+
+class procedure ArrMath.SumIntMold_1B(num1, num2: IntArr; var numResult: IntArr
+  );
 var
   i:Integer;
   TArr1:Array of Byte;
@@ -5471,6 +6102,117 @@ begin
   for i:=0 to (Length(num1)-1)do TArr2[i]:=TArr2[i]+TArr1[i];
   if(TArr1[Length(TArr1)-1]=0)then SetLength(TArr2,Length(TArr2)-1)else TArr2[Length(TArr2)-1]:=TArr2[Length(TArr2)-1]+1;
   self.SetInt(TArr2,numResult);
+end;
+
+class procedure ArrMath.SumIntMold_16B(num1, num2: IntArr; var numResult: IntArr
+  );
+type
+  ByteSingle = UInt16;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3)+1);
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]+TArr4[i];
+  for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle((TArr2[i]<TArr3[i])and(TArr2[i]<TArr4[i]));
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]+TArr1[i];
+  if(TArr1[Length(TArr1)-1]=0)then SetLength(TArr2,Length(TArr2)-1)else TArr2[Length(TArr2)-1]:=TArr2[Length(TArr2)-1]+1;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.SumIntMold_32B(num1, num2: IntArr; var numResult: IntArr
+  );
+type
+  ByteSingle = UInt32;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3)+1);
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]+TArr4[i];
+  for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle((TArr2[i]<TArr3[i])and(TArr2[i]<TArr4[i]));
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]+TArr1[i];
+  if(TArr1[Length(TArr1)-1]=0)then SetLength(TArr2,Length(TArr2)-1)else TArr2[Length(TArr2)-1]:=TArr2[Length(TArr2)-1]+1;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.SumIntMold_64B(num1, num2: IntArr; var numResult: IntArr
+  );
+type
+  ByteSingle = UInt64;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3)+1);
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]+TArr4[i];
+  for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle((TArr2[i]<TArr3[i])and(TArr2[i]<TArr4[i]));
+  for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]+TArr1[i];
+  if(TArr1[Length(TArr1)-1]=0)then SetLength(TArr2,Length(TArr2)-1)else TArr2[Length(TArr2)-1]:=TArr2[Length(TArr2)-1]+1;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
 end;
 
 class procedure ArrMath.SubInt(num1, num2: IntArr; var numResult: IntArr; out
@@ -5529,6 +6271,21 @@ end;
 
 class procedure ArrMath.SubIntMold(num1, num2: IntArr; var numResult: IntArr;
   out num1Bigger: Byte);
+begin
+  {$if defined(CPUINT8)}
+    self.SubIntMold_1B(num1,num2,numResult,num1Bigger);
+  {$elseif defined(CPUINT16)}
+    self.SubIntMold_16B(num1,num2,numResult,num1Bigger);
+  {$elseif defined(CPUINT32)}
+    self.SubIntMold_32B(num1,num2,numResult,num1Bigger);
+  {$elseif defined(CPUINT64)}
+    //self.SubIntMold_64B(num1,num2,numResult,num1Bigger);
+    self.SubIntMold_32B(num1,num2,numResult,num1Bigger);
+  {$endif defined(CPUINT64)}
+end;
+
+class procedure ArrMath.SubIntMold_1B(num1, num2: IntArr;
+  var numResult: IntArr; out num1Bigger: Byte);
 var
   i:Integer;
   TArr1:Array of Byte;
@@ -5555,6 +6312,147 @@ begin
     TArr2[0]:=0;
   end;
   self.SetInt(TArr2,numResult);
+end;
+
+class procedure ArrMath.SubIntMold_16B(num1, num2: IntArr;
+  var numResult: IntArr; out num1Bigger: Byte);
+type
+  ByteSingle = UInt16;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3));
+  num1Bigger:=self.isNum1Bigger(TArr3,TArr4);
+  if(num1Bigger=0)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr4[i]-TArr3[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else
+  if(num1Bigger=1)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]-TArr4[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else begin
+    SetLength(TArr2,1);
+    TArr2[0]:=0;
+  end;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.SubIntMold_32B(num1, num2: IntArr;
+  var numResult: IntArr; out num1Bigger: Byte);
+type
+  ByteSingle = UInt32;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3));
+  num1Bigger:=self.isNum1Bigger(TArr3,TArr4);
+  if(num1Bigger=0)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr4[i]-TArr3[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else
+  if(num1Bigger=1)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]-TArr4[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else begin
+    SetLength(TArr2,1);
+    TArr2[0]:=0;
+  end;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
+end;
+
+class procedure ArrMath.SubIntMold_64B(num1, num2: IntArr;
+  var numResult: IntArr; out num1Bigger: Byte);
+type
+  ByteSingle = UInt64;
+var
+  i:Integer;
+  TArr1:Array of ByteSingle;
+  TArr2:Array of ByteSingle;
+
+  TArr3:Array of ByteSingle;
+  TArr4:Array of ByteSingle;
+begin
+  TArr3:=nil;
+  TArr4:=nil;
+
+  SetLength(numResult,0);
+  self.AlignNums(num1,num2);
+
+  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  Move(num1[0],TArr3[0],Length(num1));
+
+  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  Move(num2[0],TArr4[0],Length(num2));
+
+  TArr1:=nil;
+  TArr2:=nil;
+  SetLength(TArr1,Length(TArr3)+1);
+  SetLength(TArr2,Length(TArr3));
+  num1Bigger:=self.isNum1Bigger(TArr3,TArr4);
+  if(num1Bigger=0)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr4[i]-TArr3[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else
+  if(num1Bigger=1)then begin
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr3[i]-TArr4[i];
+    for i:=0 to (Length(TArr3)-1)do TArr1[i+1]:=ByteSingle(TArr2[i]>TArr3[i]);
+    for i:=0 to (Length(TArr3)-1)do TArr2[i]:=TArr2[i]-TArr1[i];
+  end else begin
+    SetLength(TArr2,1);
+    TArr2[0]:=0;
+  end;
+
+  SetLength(numResult,Length(TArr2)*SizeOf(ByteSingle));
+  Move(TArr2[0],numResult[0],Length(TArr2)*SizeOf(ByteSingle));
 end;
 
 class procedure ArrMath.SumSubInt(num1, num2: IntArr; var numResult: IntArr);
