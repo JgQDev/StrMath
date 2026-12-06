@@ -27,11 +27,11 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - function isPositiveInt (const num: IntArr): Boolean;
 - procedure SetZeroInt (var num: IntArr); 
 - function InitInt (const num: String): IntArr;
+- function InitInt (const num: Integer): IntArr;
+- function InitInt (const num: Real):  IntArr;
 - function IntStr (const num: IntArr): String;
 - function ToIntPositive (const num: IntArr): IntArr;
 - function ToIntNegative (const num: IntArr): IntArr;
-- function FormInt (const num: Integer): IntArr;
-- function FormInt (const num: Real): IntArr;
 - function IntMod (const num1, num2: IntArr): IntArr; 
 ### RealArr-Math
 - function ConditionReal (Num1: RealArr; Symbol: String; Num2: RealArr): Boolean;
@@ -47,11 +47,11 @@ A FreePascal Unit for String Number Calculation and Accurate Results.
 - function isPositiveRealAdvance (const num: RealArr): Byte; 
 - function isPositiveReal (const num: RealArr): Boolean; 
 - function InitReal (const num: String): RealArr;
+- function InitReal (const num: Integer): RealArr;
+- function InitReal (const num: Real): RealArr;
 - function RealStr (const num: RealArr): String;
 - function ToRealPositive (const num: RealArr): RealArr;
 - function ToRealNegative (const num: RealArr): RealArr;
-- function FormReal (const num: Integer): RealArr;
-- function FormReal (const num: Real): RealArr;
 - function RealMod (const num1, num2: RealArr): RealArr; 
 ### String-Math
 - function Condition (Num1, Symbol, Num2: String): Boolean;

@@ -63,11 +63,11 @@ function xPowerInt(const Base,Power:IntArr):IntArr;
 procedure xPowerInt(const Base,Power:IntArr;var AAnswer:IntArr);
 
 function InitInt(const num:String):IntArr;
+function InitInt(const num:Integer):IntArr;
+function InitInt(const num:Real):IntArr;
 function IntStr(const num:IntArr):String;
 function ToIntPositive(const num:IntArr):IntArr;
 function ToIntNegative(const num:IntArr):IntArr;
-function FormInt(const num:Integer):IntArr;
-function FormInt(const num:Real):IntArr;
 function IntMod(const num1,num2:IntArr):IntArr;
 
 { RealArr-Math }
@@ -186,11 +186,11 @@ function xPowerReal(const Base,Power:RealArr;DeciCountBaseOne:Integer):RealArr;
 procedure xPowerReal(const Base,Power:RealArr;var AAnswer:RealArr;DeciCountBaseOne:Integer);
 
 function InitReal(const num:String):RealArr;
+function InitReal(const num:Integer):RealArr;
+function InitReal(const num:Real):RealArr;
 function RealStr(const num:RealArr):String;
 function ToRealPositive(const num:RealArr):RealArr;
 function ToRealNegative(const num:RealArr):RealArr;
-function FormReal(const num:Integer):RealArr;
-function FormReal(const num:Real):RealArr;
 function RealMod(const num1,num2:RealArr):RealArr;
 
 { String-Math }
@@ -332,6 +332,7 @@ type
     class function RR(const x:Real):Integer;
     class function unNum(const x:Integer):Integer;
     class function unNum(const x:Real):Real;
+    class function FloatOrInt(const x,FloatAdd,IntAdd:Real):Real;
     class procedure SetBit(var B:Byte;const PosBaseZero:Byte);
     class procedure SetBit(var B:UInt16;const PosBaseZero:Byte);
     class procedure SetBit(var B:UInt32;const PosBaseZero:Byte);
@@ -846,42 +847,30 @@ begin
 end;
 
 function xPowerInt(const Base, Power: IntArr): IntArr;
-{var
-  n1,n2,n3:RealArr;}
 begin
   Result:=nil;
   ArrMath.xPowerIntArr(Base,Power,Result);
-  {
-  n1:=nil;
-  n2:=nil;
-  n3:=nil;
-  n1:=IntReal(Base);
-  n2:=IntReal(Power);
-  n3:=RealMath.RealXPowerInt(n1,n2,3);
-  Result:=StrMath.RoundRealR(n3);
-  }
 end;
 
 procedure xPowerInt(const Base, Power: IntArr; var AAnswer: IntArr);
-{var
-  n1,n2,n3:RealArr;}
 begin
   ArrMath.xPowerIntArr(Base,Power,AAnswer);
-  {
-  n1:=nil;
-  n2:=nil;
-  n3:=nil;
-  n1:=IntReal(Base);
-  n2:=IntReal(Power);
-  n3:=RealMath.RealXPowerInt(n1,n2,3);
-  AAnswer:=StrMath.RoundRealR(n3);
-  }
 end;
 
 function InitInt(const num: String): IntArr;
 begin
   Result:=nil;
   ArrMath.StrToIntArr(num,Result);
+end;
+
+function InitInt(const num: Integer): IntArr;
+begin
+  Result:=InitInt(IntToStr(num));
+end;
+
+function InitInt(const num: Real): IntArr;
+begin
+  Result:=InitInt(IntToStr(Round(num)));
 end;
 
 function IntStr(const num: IntArr): String;
@@ -900,16 +889,6 @@ function ToIntNegative(const num: IntArr): IntArr;
 begin
   Result:=AssignNum(num);
   if(ConditionInt(Result,'>',InitInt('0'))=True)then Result:=MulInt(Result,InitInt('-1'));
-end;
-
-function FormInt(const num: Integer): IntArr;
-begin
-  Result:=InitInt(IntToStr(num));
-end;
-
-function FormInt(const num: Real): IntArr;
-begin
-  Result:=InitInt(IntToStr(Round(num)));
 end;
 
 function IntMod(const num1, num2: IntArr): IntArr;
@@ -2106,6 +2085,16 @@ begin
   RealMath.StrToRealArr(num,Result);
 end;
 
+function InitReal(const num: Integer): RealArr;
+begin
+  Result:=InitReal(IntToStr(num));
+end;
+
+function InitReal(const num: Real): RealArr;
+begin
+  Result:=InitReal(FloatToStr(num));
+end;
+
 function RealStr(const num: RealArr): String;
 begin
   Result:='';
@@ -2122,16 +2111,6 @@ function ToRealNegative(const num: RealArr): RealArr;
 begin
   Result:=AssignNum(num);
   if(ConditionReal(Result,'>',InitReal('0'))=True)then Result:=MulReal(Result,InitReal('-1'));
-end;
-
-function FormReal(const num: Integer): RealArr;
-begin
-  Result:=InitReal(IntToStr(num));
-end;
-
-function FormReal(const num: Real): RealArr;
-begin
-  Result:=InitReal(FloatToStr(num));
 end;
 
 function RealMod(const num1, num2: RealArr): RealArr;
@@ -2589,8 +2568,7 @@ begin
   Result:='0';
   if(isBinary(Num)=False)then Exit;
   if(Num[Length(Num)]='0')then Result:='0' else Result:='1';
-  for i:=(Length(Num)-1) downto 1 do
-    Result:=SumSub(Result,xPower(MulDiv(Num[i],'2'),IntToStr(Length(Num)-i)));
+  for i:=(Length(Num)-1) downto 1 do Result:=SumSub(Result,xPower(MulDiv(Num[i],'2'),IntToStr(Length(Num)-i)));
 end;
 
 function BinaryToInt(const Num: String; out AAnswer: String): Boolean;
@@ -4721,6 +4699,17 @@ begin
   if(x<0)then Result:=Result*(-1);
 end;
 
+class function ArrMath.FloatOrInt(const x, FloatAdd, IntAdd: Real): Real;
+var
+  AStr:String;
+  i:Integer;
+  bool1:Boolean;
+begin
+  AStr:=FloatToStr(x);bool1:=False;
+  for i:=1 to Length(AStr)do if(AStr[i]='.')then begin bool1:=True;break;end;
+  if(bool1=False)then Result:=x+IntAdd else Result:=x+FloatAdd;
+end;
+
 class procedure ArrMath.SetBit(var B: Byte; const PosBaseZero: Byte);
 begin
   B:=B or (1 shl PosBaseZero);
@@ -4798,7 +4787,8 @@ end;
 
 class function ArrMath.IsBitSet(B: UInt64; const PosBaseZero: Byte): Boolean;
 begin
-  Result:=(B and (1 shl PosBaseZero)) <> 0;
+  if(PosBaseZero=63)then Result:=(B and 9223372036854775808) <> 0
+  else Result:=(B and (1 shl PosBaseZero)) <> 0;
 end;
 
 class procedure ArrMath.BitsToStr(const num: IntArr; var AStrBits: String);
@@ -4953,7 +4943,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5000,7 +4990,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5049,7 +5039,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5096,7 +5086,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5145,7 +5135,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5192,7 +5182,7 @@ var
   TArr3:Array of ByteSingle;
 begin
   TArr3:=nil;
-  SetLength(TArr3,self.RR(Length(num)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num)/SizeOf(ByteSingle),1,0)));
   Move(num[0],TArr3[0],Length(num));
 
   TArr1:=nil;
@@ -5236,8 +5226,8 @@ begin
   {$elseif defined(CPUINT32)}
     self.Shift_32B(isLeft,isSet,num);
   {$elseif defined(CPUINT64)}
-    self.Shift_64B(isLeft,isSet,num);
-    //self.Shift_1B(isLeft,isSet,num);
+    //self.Shift_64B(isLeft,isSet,num);
+    self.Shift_32B(isLeft,isSet,num);
   {$endif defined(CPUINT64)}
 end;
 
@@ -5251,8 +5241,8 @@ begin
   {$elseif defined(CPUINT32)}
     self.Shift_32B(isLeft,PaceBaseOne,num);
   {$elseif defined(CPUINT64)}
-    self.Shift_64B(isLeft,PaceBaseOne,num);
-    //self.Shift_1B(isLeft,PaceBaseOne,num);
+    //self.Shift_64B(isLeft,PaceBaseOne,num);
+    self.Shift_32B(isLeft,PaceBaseOne,num);
   {$endif defined(CPUINT64)}
 end;
 
@@ -5435,7 +5425,7 @@ var
 begin
   bool1:=False;
   if(self.IsBitSet(num[0],0)=True)then bool1:=True;
-  self.Shift(True,False,num);
+  self.Shift(True,False,num);self.CutSome(num);
   if(self.isIntZero(num)=True)then Result:=2 else
   if(bool1=True)then Result:=1 else Result:=0;
 end;
@@ -5637,6 +5627,7 @@ begin
   SetLength(num,Length(numResult));
   for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+  if(Length(numResult)=0)then SetLength(numResult,1);
 end;
 
 class procedure ArrMath.CutSome(num: TNumUInt16; var numResult: TNumUInt16);
@@ -5660,6 +5651,7 @@ begin
   SetLength(num,Length(numResult));
   for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+  if(Length(numResult)=0)then SetLength(numResult,1);
 end;
 
 class procedure ArrMath.CutSome(num: TNumUInt32; var numResult: TNumUInt32);
@@ -5683,6 +5675,7 @@ begin
   SetLength(num,Length(numResult));
   for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+  if(Length(numResult)=0)then SetLength(numResult,1);
 end;
 
 class procedure ArrMath.CutSome(num: TNumUInt64; var numResult: TNumUInt64);
@@ -5706,6 +5699,7 @@ begin
   SetLength(num,Length(numResult));
   for i:=0 to (Length(num)-1)do num[(Length(num)-1)-i]:=numResult[i];
   for i:=0 to (Length(num)-1)do numResult[i]:=num[i];
+  if(Length(numResult)=0)then SetLength(numResult,1);
 end;
 
 class procedure ArrMath.CutSome(var numResult: IntArr);
@@ -6079,8 +6073,7 @@ begin
   {$elseif defined(CPUINT32)}
     self.SumIntMold_32B(num1,num2,numResult);
   {$elseif defined(CPUINT64)}
-    //self.SumIntMold_64B(num1,num2,numResult);
-    self.SumIntMold_32B(num1,num2,numResult);
+    self.SumIntMold_64B(num1,num2,numResult);
   {$endif defined(CPUINT64)}
 end;
 
@@ -6122,10 +6115,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6159,10 +6152,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6196,10 +6189,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6279,8 +6272,7 @@ begin
   {$elseif defined(CPUINT32)}
     self.SubIntMold_32B(num1,num2,numResult,num1Bigger);
   {$elseif defined(CPUINT64)}
-    //self.SubIntMold_64B(num1,num2,numResult,num1Bigger);
-    self.SubIntMold_32B(num1,num2,numResult,num1Bigger);
+    self.SubIntMold_64B(num1,num2,numResult,num1Bigger);
   {$endif defined(CPUINT64)}
 end;
 
@@ -6332,10 +6324,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6379,10 +6371,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6426,10 +6418,10 @@ begin
   SetLength(numResult,0);
   self.AlignNums(num1,num2);
 
-  SetLength(TArr3,self.RR(Length(num1)/SizeOf(ByteSingle))+1);
+  SetLength(TArr3,self.RR(self.FloatOrInt(Length(num1)/SizeOf(ByteSingle),1,0)));
   Move(num1[0],TArr3[0],Length(num1));
 
-  SetLength(TArr4,self.RR(Length(num2)/SizeOf(ByteSingle))+1);
+  SetLength(TArr4,self.RR(self.FloatOrInt(Length(num2)/SizeOf(ByteSingle),1,0)));
   Move(num2[0],TArr4[0],Length(num2));
 
   TArr1:=nil;
@@ -6650,12 +6642,17 @@ end;
 class procedure ArrMath.MulIntMold(num1, num2: IntArr; var numResult: IntArr);
 var
   i:Integer;
+  TArr1:IntArr;
 begin
-  SetLength(numResult,1);numResult[0]:=0;
+  SetLength(numResult,0);
+  TArr1:=nil;
+  SetLength(TArr1,1);TArr1[0]:=0;
   for i:=0 to (self.BitsLength(num1)-1)do begin
-    if(self.IsBitSet(num1[self.RR(i/8)],i-(self.RR(i/8)*8))=True)then self.SumIntMold(numResult,num2,numResult);
+    if(self.IsBitSet(num1[self.RR(i/8)],i-(self.RR(i/8)*8))=True)then self.SumIntMold(TArr1,num2,TArr1);
     self.Shift(False,False,num2);
   end;
+  self.SetInt(TArr1,numResult);
+  SetLength(TArr1,0);
 end;
 
 class procedure ArrMath.DivInt(num1, num2: IntArr; var numResult: IntArr);
@@ -6728,8 +6725,8 @@ begin
   if(bool1=False)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
@@ -6737,8 +6734,8 @@ begin
   if(bool1=True)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
@@ -6746,8 +6743,8 @@ begin
   if(bool1=False)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
@@ -6755,8 +6752,8 @@ begin
   if(bool1=True)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
@@ -7321,25 +7318,53 @@ end;
 class procedure StringMath.RealCutDeciCountBaseOne(var num: String;
   CutAt: Integer);
 var
-  TArr1:RealArr;
+  //TArr1:RealArr;
+  AStr1,AStr2:String;
+  i:Integer;
 begin
-  TArr1:=nil;
+  {TArr1:=nil;
   TArr1:=InitReal(num);
   RealMath.RealCutDeciCountBaseOne(TArr1,CutAt);
   num:=RealStr(TArr1);
-  SetLength(TArr1,0);
+  SetLength(TArr1,0);}
+  for i:=1 to Length(num)do if(num[i]='.')then break;
+  AStr1:=Copy(num,1,i-1);
+  AStr2:=Copy(num,i+1,Length(num));
+  if(Length(AStr2)<=CutAt)then Exit;
+  AStr2:=Copy(AStr2,1,CutAt);
+  num:=AStr1+'.'+AStr2;
 end;
 
 class procedure StringMath.RealCutDeciCountBaseOneR(var num: String;
   CutAt: Integer);
 var
-  TArr1:RealArr;
+  //TArr1:RealArr;
+  AStr1,AStr2:String;
+  AStrNum1,AStrGet:String;
+  i:Integer;
 begin
-  TArr1:=nil;
+  {TArr1:=nil;
   TArr1:=InitReal(num);
   RealMath.RealCutDeciCountBaseOneR(TArr1,CutAt);
   num:=RealStr(TArr1);
-  SetLength(TArr1,0);
+  SetLength(TArr1,0);}
+  AStrGet:='';
+  for i:=1 to Length(num)do if(num[i]='.')then break;
+  AStr1:=Copy(num,1,i-1);
+  AStr2:=Copy(num,i+1,Length(num));
+  if(Length(AStr2)<=CutAt)then Exit;
+  AStrNum1:=AStr2;
+  AStr2:='10'+AStr2;
+  CutAt:=CutAt+1;
+  for i:=Length(AStrNum1)downto CutAt do begin
+    AStrGet:=Copy(AStr2,3,Length(AStr2))[i];
+    AStr2:=Copy(AStr2,1,Length(AStr2)-1);
+    AStr2:=self.Sum(AStr2,AStrGet);
+    AStr2:=Copy(AStr2,1,Length(AStr2)-2);
+  end;
+  if(AStr2[2]='1')then AStr1:=self.Sum(AStr1,'1');
+  AStr2:=Copy(AStr2,3,Length(AStr2));
+  num:=AStr1+'.'+AStr2;
 end;
 
 class function StringMath.Sum(const num1, num2: String): String;
