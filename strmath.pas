@@ -4289,9 +4289,12 @@ end;
 class function RealMath.RealXPowerInt(Abase, Apower: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
 var
-  Amode:RealArr;
+  //Amode:RealArr;
+  AStr1,AStr2,AStr3:String;
+  AInt1,AInt2,AInt3:IntArr;
+  i:Integer;
 begin
-  Amode:=nil;
+  {Amode:=nil;
   Amode:=InitReal('0');
   Result:=InitReal('1');;
   While(ConditionReal(Apower,'<>',InitReal('0'))=True)do begin
@@ -4300,7 +4303,16 @@ begin
       Result:=StrMath.MulDivReal(Result,Abase,ADeciDigitCountBaseOne);
     Abase:=StrMath.MulDivReal(Abase,Abase,ADeciDigitCountBaseOne);
     Apower:=IntReal(RoundRealR(StrMath.MulDivReal(Apower,InitReal('2'),ADeciDigitCountBaseOne,False)));
-  end;
+  end;}
+  AStr1:=StrMath.RealStr(Abase);
+  AStr2:=StrMath.RealStr(Apower);
+  for i:=1 to Length(AStr1)do if(AStr1[i]='.')then begin AStr1:=Copy(AStr1,1,i-1);break;end;
+  for i:=1 to Length(AStr2)do if(AStr2[i]='.')then begin AStr2:=Copy(AStr2,1,i-1);break;end;
+  AInt1:=StrMath.InitInt(AStr1);
+  AInt2:=StrMath.InitInt(AStr2);
+  AInt3:=StrMath.xPowerInt(AInt1,AInt2);
+  AStr3:=StrMath.IntStr(AInt3);
+  Result:=StrMath.InitReal(AStr3+'.0');
 end;
 
 class function RealMath.RealXPowerIntStr(Abase, Apower: RealArr;
@@ -4420,129 +4432,215 @@ end;
 
 class function RealMath.SinReal(Degrees: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2,AInt3,AInt4,AInt5,AInt6,AInt7,AInt8,AInt9,AInt10,AInt11,AInt12,AInt13:Number;
+  AInt14,AInt15,AInt16,AInt17,AInt18:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(Degrees)=0)then Exit;
 
-  Degrees:=StrMath.SumSubReal(Degrees,StrMath.MulDivReal(InitReal('-1'),
-  StrMath.MulDivReal(InitReal('360.0'),IntReal(RoundRealR(StrMath.MulDivReal
-  (Degrees,InitReal('360.0'),ADeciDigitCountBaseOne,False))),
-  ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne,True),
-  ADeciDigitCountBaseOne);
+  AInt1:=InitReal('-1.0');
+  AInt2:=InitReal('360.0');
+  AInt3:=InitReal('0.0');
+  AInt4:=InitReal('90.0');
+  AInt5:=InitReal('1.0');
+  AInt6:=InitReal('91.0');
+  AInt7:=InitReal('180.0');
+  AInt8:=InitReal('181.0');
+  AInt9:=InitReal('-90');
+  AInt10:=InitReal('270.0');
+  AInt11:=InitReal('-180.0');
+  AInt12:=InitReal('271.0');
+  AInt13:=InitReal('-270');
 
-  if(ConditionReal(Degrees,'>=',InitReal('0.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('90.0'))=True)then
-    Result:=StrMath.SqrRootReal(StrMath.MulDivReal(Degrees,InitReal('90.0'),
-    ADeciDigitCountBaseOne,False)) else
-  if(ConditionReal(Degrees,'>=',InitReal('91.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('180.0'))=True)then
-    Result:=StrMath.SqrRootReal(StrMath.SumSubReal(InitReal('1.0'),
-    StrMath.MulDivReal(InitReal('-1.0'),StrMath.MulDivReal(StrMath.SumSubReal
-    (Degrees,InitReal('-90'),ADeciDigitCountBaseOne),InitReal('90.0'),
-    ADeciDigitCountBaseOne,False),ADeciDigitCountBaseOne,True),
-    ADeciDigitCountBaseOne)) else
-  if(ConditionReal(Degrees,'>=',InitReal('181.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('270.0'))=True)then
-    Result:=StrMath.MulDivReal(InitReal('-1.0'),StrMath.SqrRootReal
-    (StrMath.MulDivReal(StrMath.SumSubReal(Degrees,InitReal('-180.0'),
-    ADeciDigitCountBaseOne),InitReal('90.0'),ADeciDigitCountBaseOne,False)),
-    ADeciDigitCountBaseOne,True) else
-  if(ConditionReal(Degrees,'>=',InitReal('271.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('360.0'))=True)then
-    Result:=StrMath.MulDivReal(InitReal('-1.0'),StrMath.SqrRootReal
-    (StrMath.SumSubReal(InitReal('1.0'),StrMath.MulDivReal(InitReal('-1.0'),
-    StrMath.MulDivReal(StrMath.SumSubReal(Degrees,InitReal('-270'),
-    ADeciDigitCountBaseOne),InitReal('90.0'),ADeciDigitCountBaseOne,False),
-    ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne)),
-    ADeciDigitCountBaseOne,True);
+  AInt18:=StrMath.MulDivReal(Degrees,AInt2,ADeciDigitCountBaseOne,False);
+  AInt17:=RoundRealR(AInt18);
+  AInt16:=IntReal(AInt17);
+  AInt15:=StrMath.MulDivReal(AInt2,AInt16,ADeciDigitCountBaseOne,True);
+  AInt14:=StrMath.MulDivReal(AInt1,AInt15,ADeciDigitCountBaseOne,True);
+
+  Degrees:=StrMath.SumSubReal(Degrees,AInt14,ADeciDigitCountBaseOne);
+
+  if(ConditionReal(Degrees,'>=',AInt3)=True)and
+  (ConditionReal(Degrees,'<=',AInt4)=True)then begin
+    AInt14:=StrMath.MulDivReal(Degrees,AInt4,ADeciDigitCountBaseOne,False);
+
+    Result:=StrMath.SqrRootReal(AInt14);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt6)=True)and
+  (ConditionReal(Degrees,'<=',AInt7)=True)then begin
+    AInt17:=StrMath.SumSubReal(Degrees,AInt9,ADeciDigitCountBaseOne);
+    AInt16:=StrMath.MulDivReal(AInt17,AInt4,ADeciDigitCountBaseOne,False);
+    AInt15:=StrMath.MulDivReal(AInt1,AInt16,ADeciDigitCountBaseOne,True);
+    AInt14:=StrMath.SumSubReal(AInt5,AInt15,ADeciDigitCountBaseOne);
+
+    Result:=StrMath.SqrRootReal(AInt14);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt8)=True)and
+  (ConditionReal(Degrees,'<=',AInt10)=True)then begin
+    AInt16:=StrMath.SumSubReal(Degrees,AInt11,ADeciDigitCountBaseOne);
+    AInt15:=StrMath.MulDivReal(AInt16,AInt4,ADeciDigitCountBaseOne,False);
+    AInt14:=StrMath.SqrRootReal(AInt15);
+
+    Result:=StrMath.MulDivReal(AInt1,AInt14,ADeciDigitCountBaseOne,True);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt12)=True)and
+  (ConditionReal(Degrees,'<=',AInt2)=True)then begin
+    AInt18:=StrMath.SumSubReal(Degrees,AInt13,ADeciDigitCountBaseOne);
+    AInt17:=StrMath.MulDivReal(AInt18,AInt4,ADeciDigitCountBaseOne,False);
+    AInt16:=StrMath.MulDivReal(AInt1,AInt17,ADeciDigitCountBaseOne,True);
+    AInt15:=StrMath.SumSubReal(AInt5,AInt16,ADeciDigitCountBaseOne);
+    AInt14:=StrMath.SqrRootReal(AInt15);
+
+    Result:=StrMath.MulDivReal(AInt1,AInt14,ADeciDigitCountBaseOne,True);
+  end;
 end;
 
 class function RealMath.CosReal(Degrees: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2,AInt3,AInt4,AInt5,AInt6,AInt7,AInt8,AInt9,AInt10,AInt11:Number;
+  AInt12,AInt13,AInt14,AInt15,AInt16:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(Degrees)=0)then Exit;
 
-  Degrees:=StrMath.SumSubReal(Degrees,StrMath.MulDivReal(InitReal('-1'),
-  StrMath.MulDivReal(InitReal('360.0'),IntReal(RoundRealR(StrMath.MulDivReal
-  (Degrees,InitReal('360.0'),ADeciDigitCountBaseOne,False))),
-  ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne,True),
-  ADeciDigitCountBaseOne);
+  AInt1:=InitReal('-1.0');
+  AInt2:=InitReal('360.0');
+  AInt3:=InitReal('0.0');
+  AInt4:=InitReal('90.0');
+  AInt5:=InitReal('1.0');
+  AInt6:=InitReal('2.0');
+  AInt7:=InitReal('91.0');
+  AInt8:=InitReal('180.0');
+  AInt9:=InitReal('181.0');
+  AInt10:=InitReal('270.0');
+  AInt11:=InitReal('271.0');
 
-  if(ConditionReal(Degrees,'>=',InitReal('0.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('90.0'))=True)then
-    Result:=StrMath.SqrRootReal(StrMath.SumSubReal(InitReal('1.0'),
-    StrMath.MulDivReal(InitReal('-1.0'),self.RealXPowerInt(self.SinReal
-    (Degrees,ADeciDigitCountBaseOne),InitReal('2.0'),ADeciDigitCountBaseOne),
-    ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne)) else
-  if(ConditionReal(Degrees,'>=',InitReal('91.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('180.0'))=True)then
-    Result:=StrMath.MulDivReal(InitReal('-1.0'),StrMath.SqrRootReal(
-    StrMath.SumSubReal(InitReal('1.0'),StrMath.MulDivReal(InitReal('-1.0'),
-    self.RealXPowerInt(self.SinReal(Degrees,ADeciDigitCountBaseOne),InitReal('2.0'),
-    ADeciDigitCountBaseOne),ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne)),
-    ADeciDigitCountBaseOne,True) else
-  if(ConditionReal(Degrees,'>=',InitReal('181.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('270.0'))=True)then
-    Result:=StrMath.MulDivReal(InitReal('-1.0'),StrMath.SqrRootReal(
-    StrMath.SumSubReal(InitReal('1.0'),StrMath.MulDivReal(InitReal('-1.0'),
-    self.RealXPowerInt(self.SinReal(Degrees,ADeciDigitCountBaseOne),InitReal('2.0'),
-    ADeciDigitCountBaseOne),ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne)),
-    ADeciDigitCountBaseOne,True) else
-  if(ConditionReal(Degrees,'>=',InitReal('271.0'))=True)and
-  (ConditionReal(Degrees,'<=',InitReal('360.0'))=True)then
-    Result:=StrMath.SqrRootReal(StrMath.SumSubReal(InitReal('1.0'),
-    StrMath.MulDivReal(InitReal('-1.0'),self.RealXPowerInt(self.SinReal
-    (Degrees,ADeciDigitCountBaseOne),InitReal('2.0'),ADeciDigitCountBaseOne),
-    ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne));
+  AInt16:=StrMath.MulDivReal(Degrees,AInt2,ADeciDigitCountBaseOne,False);
+  AInt15:=RoundRealR(AInt16);
+  AInt14:=IntReal(AInt15);
+  AInt13:=StrMath.MulDivReal(AInt2,AInt14,ADeciDigitCountBaseOne,True);
+  AInt12:=StrMath.MulDivReal(AInt1,AInt13,ADeciDigitCountBaseOne,True);
+
+  Degrees:=StrMath.SumSubReal(Degrees,AInt12,ADeciDigitCountBaseOne);
+
+  if(ConditionReal(Degrees,'>=',AInt3)=True)and
+  (ConditionReal(Degrees,'<=',AInt4)=True)then begin
+    AInt15:=self.SinReal(Degrees,ADeciDigitCountBaseOne);
+    AInt14:=self.RealXPowerInt(AInt15,AInt6,ADeciDigitCountBaseOne);
+    AInt13:=StrMath.MulDivReal(AInt1,AInt14,ADeciDigitCountBaseOne,True);
+    AInt12:=StrMath.SumSubReal(AInt5,AInt13,ADeciDigitCountBaseOne);
+
+    Result:=StrMath.SqrRootReal(AInt12);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt7)=True)and
+  (ConditionReal(Degrees,'<=',AInt8)=True)then begin
+    AInt16:=self.SinReal(Degrees,ADeciDigitCountBaseOne);
+    AInt15:=self.RealXPowerInt(AInt16,AInt6,ADeciDigitCountBaseOne);
+    AInt14:=StrMath.MulDivReal(AInt1,AInt15,ADeciDigitCountBaseOne,True);
+    AInt13:=StrMath.SumSubReal(AInt5,AInt14,ADeciDigitCountBaseOne);
+    AInt12:=StrMath.SqrRootReal(AInt13);
+
+    Result:=StrMath.MulDivReal(AInt1,AInt12,ADeciDigitCountBaseOne,True);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt9)=True)and
+  (ConditionReal(Degrees,'<=',AInt10)=True)then begin
+    AInt16:=self.SinReal(Degrees,ADeciDigitCountBaseOne);
+    AInt15:=self.RealXPowerInt(AInt16,AInt6,ADeciDigitCountBaseOne);
+    AInt14:=StrMath.MulDivReal(AInt1,AInt15,ADeciDigitCountBaseOne,True);
+    AInt13:=StrMath.SumSubReal(AInt5,AInt14,ADeciDigitCountBaseOne);
+    AInt12:=StrMath.SqrRootReal(AInt13);
+
+    Result:=StrMath.MulDivReal(AInt1,AInt12,ADeciDigitCountBaseOne,True);
+  end else
+  if(ConditionReal(Degrees,'>=',AInt11)=True)and
+  (ConditionReal(Degrees,'<=',AInt2)=True)then begin
+    AInt15:=self.SinReal(Degrees,ADeciDigitCountBaseOne);
+    AInt14:=self.RealXPowerInt(AInt15,AInt6,ADeciDigitCountBaseOne);
+    AInt13:=StrMath.MulDivReal(AInt1,AInt14,ADeciDigitCountBaseOne,True);
+    AInt12:=StrMath.SumSubReal(AInt5,AInt13,ADeciDigitCountBaseOne);
+
+    Result:=StrMath.SqrRootReal(AInt12);
+  end;
 end;
 
 class function RealMath.TanReal(Degrees: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(Degrees)=0)then Exit;
-  Result:=StrMath.MulDivReal(self.SinReal(Degrees,ADeciDigitCountBaseOne),
-  self.CosReal(Degrees,ADeciDigitCountBaseOne),ADeciDigitCountBaseOne,False);
+
+  AInt1:=self.CosReal(Degrees,ADeciDigitCountBaseOne);
+  AInt2:=self.SinReal(Degrees,ADeciDigitCountBaseOne);
+
+  Result:=StrMath.MulDivReal(AInt2,AInt1,ADeciDigitCountBaseOne,False);
 end;
 
 class function RealMath.InSinReal(SinX: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2,AInt3:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(SinX)=0)then Exit;
-  Result:=StrMath.MulDivReal(self.RealXPowerInt(SinX,InitReal('2.0'),
-  ADeciDigitCountBaseOne),InitReal('90.0'),ADeciDigitCountBaseOne,True);
+
+  AInt1:=InitReal('90.0');
+  AInt2:=InitReal('2.0');
+
+  AInt3:=self.RealXPowerInt(SinX,AInt2,ADeciDigitCountBaseOne);
+  Result:=StrMath.MulDivReal(AInt3,AInt1,ADeciDigitCountBaseOne,True);
 end;
 
 class function RealMath.InCosReal(CosX: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2,AInt3,AInt4,AInt5,AInt6,AInt7,AInt8,AInt9:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(CosX)=0)then Exit;
-  Result:=StrMath.MulDivReal(self.RealXPowerInt(StrMath.SqrRootReal(
-  StrMath.SumSubReal(InitReal('1.0'),StrMath.MulDivReal(InitReal('-1.0'),
-  self.RealXPowerInt(CosX,InitReal('2.0'),ADeciDigitCountBaseOne),
-  ADeciDigitCountBaseOne,True),ADeciDigitCountBaseOne)),InitReal('2.0'),
-  ADeciDigitCountBaseOne),InitReal('90.0'),ADeciDigitCountBaseOne,True);
+
+  AInt1:=InitReal('90.0');
+  AInt2:=InitReal('2.0');
+  AInt3:=InitReal('1.0');
+  AInt4:=InitReal('-1.0');
+
+  AInt9:=self.RealXPowerInt(CosX,AInt2,ADeciDigitCountBaseOne);
+  AInt8:=StrMath.MulDivReal(AInt4,AInt9,ADeciDigitCountBaseOne,True);
+  AInt7:=StrMath.SumSubReal(AInt3,AInt8,ADeciDigitCountBaseOne);
+  AInt6:=StrMath.SqrRootReal(AInt7);
+  AInt5:=self.RealXPowerInt(AInt6,AInt2,ADeciDigitCountBaseOne);
+
+  Result:=StrMath.MulDivReal(AInt5,AInt1,ADeciDigitCountBaseOne,True);
 end;
 
 class function RealMath.InTanReal(TanX: RealArr;
   const ADeciDigitCountBaseOne: Integer): RealArr;
+var
+  AInt1,AInt2,AInt3,AInt4,AInt5,AInt6,AInt7,AInt8:Number;
 begin
   Result:=nil;
   SetLength(Result,0);
   if(Length(TanX)=0)then Exit;
-  Result:=StrMath.MulDivReal(self.RealXPowerInt(StrMath.MulDivReal(TanX,
-  StrMath.SqrRootReal(StrMath.SumSubReal(InitReal('1.0'),self.RealXPowerInt
-  (TanX,InitReal('2.0'),ADeciDigitCountBaseOne),ADeciDigitCountBaseOne)),
-  ADeciDigitCountBaseOne,False),InitReal('2.0'),ADeciDigitCountBaseOne),
-  InitReal('90.0'),ADeciDigitCountBaseOne,True);
+
+  AInt1:=InitReal('90.0');
+  AInt2:=InitReal('1.0');
+  AInt3:=InitReal('2.0');
+
+  AInt8:=self.RealXPowerInt(TanX,AInt3,ADeciDigitCountBaseOne);
+  AInt7:=StrMath.SumSubReal(AInt2,AInt8,ADeciDigitCountBaseOne);
+  AInt6:=StrMath.SqrRootReal(AInt7);
+  AInt5:=StrMath.MulDivReal(TanX,AInt6,ADeciDigitCountBaseOne,False);
+  AInt4:=self.RealXPowerInt(AInt5,AInt3,ADeciDigitCountBaseOne);
+
+  Result:=StrMath.MulDivReal(AInt4,AInt1,ADeciDigitCountBaseOne,True);
 end;
 
 class function RealMath.RealFactorialIntStr(num: RealArr;
@@ -6725,8 +6823,8 @@ begin
   if(bool1=False)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
@@ -6734,8 +6832,8 @@ begin
   if(bool1=True)and(bool2=False)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
@@ -6743,8 +6841,8 @@ begin
   if(bool1=False)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,False,numResult);
@@ -6752,8 +6850,8 @@ begin
   if(bool1=True)and(bool2=True)then begin
     //if(doMul=True)then self.MulInt(num1,num2,numResult) else
     //if(doMul=True)then self.MulIntSum(num1,num2,numResult) else
-    //if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
-    if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
+    if(doMul=True)then self.MulIntBit(num1,num2,numResult) else
+    //if(doMul=True)then self.MulIntMold(num1,num2,numResult) else
     //if(doMul=False)then self.DivInt(num1,num2,numResult);
     if(doMul=False)then self.DivIntMold(num1,num2,numResult);
     self.Shift(False,True,numResult);
